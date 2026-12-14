@@ -46,7 +46,68 @@ test('both tools work over stdio with short replies', () =>
     assert.match((await call('errata_find_guide', task)).text, /^From async-javascript\.md:\n\n# Async JavaScript\n/);
     assert.ok(fs.existsSync(path.join(project, 'home/.errata/library/async-javascript.md')));
 
-    assert.equal((await call('errata_file_mistake', { mistake: '  ', fix: 'x' })).isError, true);
+  }));
+
+test('the advertised schema lists only the real parameter names', () =>
+  withServer(() => ({}), async ({ client }) => {
+    const { tools } = await client.listTools();
+    const shape = Object.fromEntries(
+      tools.map(({ name, inputSchema }) => [name, [Object.keys(inputSchema.properties), inputSchema.required]]),
+    );
+    assert.deepEqual(shape, {
+      errata_file_mistake: [['mistake', 'fix', 'topic_hint'], ['mistake', 'fix']],
+      errata_find_guide: [['task_description'], ['task_description']],
+    });
+    for (const { name, description } of tools) {
+      for (const param of shape[name][0]) assert.ok(description.includes(param), `${name} does not mention ${param}`);
+    }
+  }));
+
+test('every alias works, and the real name wins over an alias', () =>
+  withServer(() => ({}), async ({ call, project }) => {
+    const read = (name) => fs.readFileSync(path.join(project, 'home/.errata/library', name), 'utf8');
+
+    let n = 0;
+    for (const mistake of ['mistake', 'problem', 'error']) {
+      for (const fix of ['fix', 'solution', 'resolution']) {
+        for (const hint of ['topic_hint', 'topic', 'hint']) {
+          n++;
+          const args = { [mistake]: `Wrong thing ${n}.`, [fix]: `Right thing ${n}.`, [hint]: 'Async JavaScript' };
+          const { text, isError } = await call('errata_file_mistake', args);
+          assert.ok(!isError, `${mistake}/${fix}/${hint}: ${text}`);
+          assert.match(text, /async-javascript\.md/);
+          assert.ok(read('async-javascript.md').includes(`Wrong thing ${n}.\n  - **Fix:** Right thing ${n}.`));
+        }
+      }
+    }
+    for (const name of ['task_description', 'task', 'query', 'description']) {
+      const { text } = await call('errata_find_guide', { [name]: 'Write an async helper in JavaScript' });
+      assert.match(text, /^From async-javascript\.md/, name);
+    }
+
+    await call('errata_file_mistake', {
+      error: 'alias two', problem: 'alias one', mistake: 'Real mistake.',
+      resolution: 'alias two', solution: 'alias one', fix: 'Real fix.',
+      hint: 'alias two', topic: 'alias one', topic_hint: 'Zebra care',
+    });
+    assert.equal(read('zebra-care.md'), '# Zebra care\n\n- **Mistake:** Real mistake.\n  - **Fix:** Real fix.\n');
+    const both = { task: 'Feed the zebra', task_description: 'Write an async helper in JavaScript' };
+    assert.match((await call('errata_find_guide', both)).text, /^From async-javascript\.md/);
+  }));
+
+test('missing or unusable values give a short error naming the parameter', () =>
+  withServer(() => ({}), async ({ call, project }) => {
+    const cases = [
+      ['errata_find_guide', {}, 'errata_find_guide needs the parameter "task_description", as non-empty text.'],
+      ['errata_find_guide', undefined, 'errata_find_guide needs the parameter "task_description", as non-empty text.'],
+      ['errata_find_guide', { task: 7 }, 'errata_find_guide needs the parameter "task_description", as non-empty text.'],
+      ['errata_file_mistake', { mistake: 'x' }, 'errata_file_mistake needs the parameter "fix", as non-empty text.'],
+      ['errata_file_mistake', { mistake: ' ', fix: 'x' }, 'errata_file_mistake needs the parameter "mistake", as non-empty text.'],
+      ['errata_file_mistake', {}, 'errata_file_mistake needs the parameters "mistake" and "fix", as non-empty text.'],
+      ['errata_file_mistake', { problem: 'x'.repeat(1001), fix: 'x' }, '"mistake" is too long: 1001 characters. The limit is 1000.'],
+    ];
+    for (const [name, args, text] of cases) assert.deepEqual(await call(name, args), { text, isError: true });
+    assert.ok(!fs.existsSync(path.join(project, 'home')), 'nothing was filed');
   }));
 
 test('ERRATA_LIBRARY overrides the home folder', async () => {

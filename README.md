@@ -101,6 +101,14 @@ npm install
 npm test
 ```
 
+## Changelog
+
+### 0.1.1
+
+- Both tools now accept common wrong parameter names, such as `task` for `task_description`, instead of failing.
+- If a required value is missing, the error names the exact parameter.
+- The instructions and tool descriptions spell out the parameter names.
+
 ## License
 
 MIT
