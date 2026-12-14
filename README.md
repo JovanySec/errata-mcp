@@ -19,6 +19,21 @@ It sets Errata up for all your projects, with one shared library in `.errata/lib
 
 `init` adds to your files without replacing anything in them, prints every line it adds, and is safe to run twice. To choose the editor yourself, add `--claude`, `--cursor` or both.
 
+### Updating
+
+```sh
+npx -y errata-mcp@latest update
+```
+
+This refreshes the Errata section in `~/.claude/CLAUDE.md` to the text in the latest version. If you use Cursor, it also prints the current rules to paste into **User Rules**. Run it when you want to; Errata never checks for updates or updates this text by itself.
+
+- Add `--dry-run` to see the changes without writing anything.
+- Add `--project`, in the project's folder, to refresh the section in its `CLAUDE.md` or `AGENTS.md` instead.
+
+`init` puts the section between `<!-- errata:start -->` and `<!-- errata:end -->`, and `update` replaces only what is between them, including any edits you made there. Keep your own rules outside the markers. Sections from before 0.1.2 have no markers: `update` adds them if the section is unedited. If it can't tell exactly where the section starts and ends, it changes nothing and says why.
+
+Before changing a file it makes a copy next to it, such as `CLAUDE.md.bak`, and never overwrites an earlier copy. It does not touch the library or the MCP server settings. `npx` does the download; the `update` command itself makes no network calls.
+
 ### One project only
 
 To keep the setup and the library inside a single project, run this in its folder:
@@ -102,6 +117,11 @@ npm test
 ```
 
 ## Changelog
+
+### 0.1.2
+
+- New `update` command that refreshes the Errata section in `CLAUDE.md`, with a backup and a `--dry-run` option. See [Updating](#updating).
+- `init` now puts the section between start and end markers, so updates can find it.
 
 ### 0.1.1
 

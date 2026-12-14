@@ -6,14 +6,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { BLOCK, cursorRules, eolOf, hasSection } from './section.js';
 
-const SNIPPET = fs.readFileSync(new URL('../snippet.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n').trim();
 const SERVER = { type: 'stdio', command: 'npx', args: ['-y', 'errata-mcp'] };
 const inLibrary = (library) => ({ ...SERVER, env: { ERRATA_LIBRARY: library } });
 const CLAUDE_ADD = 'claude mcp add --scope user errata -- npx -y errata-mcp';
-
-const hasSection = (text) => text?.includes('errata_find_guide') ?? false;
-const eolOf = (text) => (text.includes('\r\n') ? '\r\n' : '\n');
 
 /** Runs CLAUDE_ADD. Claude Code rewrites its own user config all the time, so only it should edit that file. */
 function registerWithClaude(home) {
@@ -111,7 +108,7 @@ class Plan {
     const before = this.read(file);
     if (hasSection(before)) return this.unchanged(this.show(file), 'already has the Errata section');
     const gap = !before ? '' : before.endsWith('\n') ? '\n' : '\n\n';
-    this.change(file, `${before ?? ''}${gap}${SNIPPET}\n`, SNIPPET);
+    this.change(file, `${before ?? ''}${gap}${BLOCK}\n`, BLOCK);
   }
 
   write() {
@@ -155,9 +152,7 @@ async function initGlobal({ home, claudeDir, editors, ask, register }) {
     plan.addServer(path.join(home, '.cursor', 'mcp.json'), SERVER);
     steps.push(
       'Cursor: restart it, open its MCP settings and check that "errata" is on and lists two tools.',
-      'Cursor has no global rules file, so add the rules by hand, unless you already have. Open Cursor\'s ' +
-        'Settings > Rules\n     (Customize > Rules in some versions) and paste everything between the lines into User Rules:' +
-        `\n\n${'-'.repeat(60)}\n${SNIPPET}\n${'-'.repeat(60)}`,
+      cursorRules('add the rules by hand, unless you already have'),
     );
   }
 
@@ -199,7 +194,7 @@ async function initProject({ dir, home, editors, ask }) {
     const agents = plan.read(at('AGENTS.md'));
     if (!exists(file) && agents !== null) {
       // Claude Code stops reading AGENTS.md once a project CLAUDE.md exists, so import it.
-      const text = hasSection(agents) ? '@AGENTS.md' : `@AGENTS.md\n\n${SNIPPET}`;
+      const text = hasSection(agents) ? '@AGENTS.md' : `@AGENTS.md\n\n${BLOCK}`;
       plan.change(at(file), `${text}\n`, text);
     } else if (hasSection(agents) && /^@(\.\.?\/)?AGENTS\.md\s*$/m.test(plan.read(at(file)) ?? '')) {
       plan.unchanged(file, 'imports AGENTS.md, which has the Errata section');

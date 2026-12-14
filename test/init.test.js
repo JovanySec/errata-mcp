@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { init as run } from '../src/init.js';
 
 const cli = fileURLToPath(new URL('../src/cli.js', import.meta.url));
-const snippet = fs.readFileSync(new URL('../snippet.md', import.meta.url), 'utf8').trim();
+const snippet = fs.readFileSync(new URL('../snippet.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n').trim();
+const block = `<!-- errata:start -->\n${snippet}\n<!-- errata:end -->`;
 const launch = { type: 'stdio', command: 'npx', args: ['-y', 'errata-mcp'] };
 const claudeProjectServer = { ...launch, env: { ERRATA_LIBRARY: '.errata/library' } };
 const cursorProjectServer = { ...launch, env: { ERRATA_LIBRARY: '${workspaceFolder}/.errata/library' } };
@@ -57,7 +58,7 @@ describe('init for all projects (the default)', () => {
     const report = await initGlobal();
     assert.equal(registered, 1);
     assert.deepEqual(tree(), ['.claude.json', '.claude/CLAUDE.md']);
-    assert.equal(read('.claude/CLAUDE.md'), `${snippet}\n`);
+    assert.equal(read('.claude/CLAUDE.md'), `${block}\n`);
     assert.match(report, /\+ claude mcp add --scope user errata -- npx -y errata-mcp/);
     assert.match(report, /Created ~\/\.claude\/CLAUDE\.md\n {2}\+ /);
     assert.doesNotMatch(report, /User Rules/);
@@ -80,7 +81,7 @@ describe('init for all projects (the default)', () => {
     write('.claude.json', '{"theme":"dark","mcpServers":{"db":{"command":"db"}}}');
     write('.cursor/mcp.json', config);
     await initGlobal();
-    assert.equal(read('.claude/CLAUDE.md'), `${rules}\r\n\r\n${snippet.replaceAll('\n', '\r\n')}\r\n`);
+    assert.equal(read('.claude/CLAUDE.md'), `${rules}\r\n\r\n${block.replaceAll('\n', '\r\n')}\r\n`);
     assert.deepEqual(json('.claude.json').mcpServers.db, { command: 'db' });
     assert.ok(read('.cursor/mcp.json').includes('"db": { "command": "npx", "args": ["-y", "db-mcp"] }'));
     assert.deepEqual(json('.cursor/mcp.json').mcpServers.errata, launch);
@@ -131,7 +132,7 @@ describe('init --project in a fresh project', () => {
     const report = await initProject({ ask: neverAsk });
     assert.deepEqual(tree(), ['.mcp.json', 'CLAUDE.md']);
     assert.deepEqual(json('.mcp.json'), { mcpServers: { errata: claudeProjectServer } });
-    assert.equal(read('CLAUDE.md'), `${snippet}\n`);
+    assert.equal(read('CLAUDE.md'), `${block}\n`);
     assert.match(report, /Created \.mcp\.json\n {2}\+ /);
     assert.match(report, /Next steps:[^]*\/mcp/);
   });
@@ -141,7 +142,7 @@ describe('init --project in a fresh project', () => {
     const report = await initProject({ ask: neverAsk });
     assert.deepEqual(tree(), ['.cursor/mcp.json', 'AGENTS.md']);
     assert.deepEqual(json('.cursor/mcp.json'), { mcpServers: { errata: cursorProjectServer } });
-    assert.equal(read('AGENTS.md'), `${snippet}\n`);
+    assert.equal(read('AGENTS.md'), `${block}\n`);
     assert.match(report, /Cursor: restart it/);
   });
 
@@ -177,7 +178,7 @@ describe('init --project with existing config', () => {
     delete merged.mcpServers.errata;
     assert.deepEqual(merged, JSON.parse(config));
     assert.ok(read('.mcp.json').includes('"db": { "command": "npx", "args": ["-y", "db-mcp"] }\r\n\t},\r\n\t"other": [1, 2]'));
-    assert.ok(read('CLAUDE.md').startsWith('# My rules\r\n\r\nUse tabs.\r\n\r\n## Errata'));
+    assert.ok(read('CLAUDE.md').startsWith('# My rules\r\n\r\nUse tabs.\r\n\r\n<!-- errata:start -->\r\n## Errata'));
     for (const name of ['.mcp.json', 'CLAUDE.md']) assert.doesNotMatch(read(name), /[^\r]\n/);
   });
 
@@ -219,7 +220,7 @@ describe('init --project with existing config', () => {
     write('AGENTS.md', 'Team rules.\n');
     await initProject({ ask: neverAsk });
     assert.equal(read('AGENTS.md'), 'Team rules.\n');
-    assert.equal(read('CLAUDE.md'), `@AGENTS.md\n\n${snippet}\n`);
+    assert.equal(read('CLAUDE.md'), `@AGENTS.md\n\n${block}\n`);
   });
 
   test('with both editors, the section is not loaded twice', async () => {
@@ -227,7 +228,7 @@ describe('init --project with existing config', () => {
     write('CLAUDE.md', '@AGENTS.md\n');
     write('AGENTS.md', 'Team rules.\n');
     await initProject({ ask: neverAsk });
-    assert.equal(read('AGENTS.md'), `Team rules.\n\n${snippet}\n`);
+    assert.equal(read('AGENTS.md'), `Team rules.\n\n${block}\n`);
     assert.equal(read('CLAUDE.md'), '@AGENTS.md\n');
     assert.deepEqual(tree(), ['.cursor/mcp.json', '.mcp.json', 'AGENTS.md', 'CLAUDE.md']);
   });
