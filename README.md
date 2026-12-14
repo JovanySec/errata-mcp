@@ -1,0 +1,106 @@
+# Errata
+
+An MCP server that turns repeated AI coding mistakes into small markdown files the AI reads as guides.
+
+When the AI gets something wrong and it is corrected, it files the mistake and the fix. Before the next task, it looks up the matching guide. Everything stays on your computer: no network calls, no telemetry, no LLM inside.
+
+## Install
+
+You need Node.js 20 or newer. Run this once, in any folder:
+
+```sh
+npx -y errata-mcp init
+```
+
+It sets Errata up for all your projects, with one shared library in `.errata/library` in your home folder. It looks for Claude Code and Cursor, sets up the ones it finds, and asks if it finds neither.
+
+- **Claude Code:** registers the server for your user and adds a short section to `~/.claude/CLAUDE.md` that tells the AI when to use Errata. Start a new session and run `/mcp`. `errata` should be listed as connected.
+- **Cursor:** registers the server in `~/.cursor/mcp.json` and prints the same section for you to paste. Cursor has no global rules file, so open its **Settings > Rules** (**Customize > Rules** in some versions) and paste it into **User Rules**. Then restart Cursor and check that `errata` is on in its MCP settings.
+
+`init` adds to your files without replacing anything in them, prints every line it adds, and is safe to run twice. To choose the editor yourself, add `--claude`, `--cursor` or both.
+
+### One project only
+
+To keep the setup and the library inside a single project, run this in its folder:
+
+```sh
+npx -y errata-mcp init --project
+```
+
+This registers the server in `.mcp.json` (Claude Code) or `.cursor/mcp.json` (Cursor), adds the section to the project's `CLAUDE.md` or `AGENTS.md`, and keeps the library in the project's `.errata/library`. Claude Code asks you to approve the server the first time.
+
+### Manual install
+
+1. Register the server.
+
+   Claude Code:
+
+   ```sh
+   claude mcp add --scope user errata -- npx -y errata-mcp
+   ```
+
+   Cursor, in `~/.cursor/mcp.json`:
+
+   ```json
+   {
+     "mcpServers": {
+       "errata": { "type": "stdio", "command": "npx", "args": ["-y", "errata-mcp"] }
+     }
+   }
+   ```
+
+2. Paste the contents of [snippet.md](snippet.md) into `~/.claude/CLAUDE.md` (Claude Code) or User Rules (Cursor).
+
+## Tools
+
+| Tool | Input | What it does |
+| --- | --- | --- |
+| `errata_file_mistake` | `mistake`, `fix`, optional `topic_hint` | Adds the entry to the matching topic file, or creates a new one |
+| `errata_find_guide` | `task_description` | Returns the best matching topic file, or says there is no match |
+
+## The library
+
+The library is a folder of markdown files, one topic each. It is in `~/.errata/library`, or in the project's `.errata/library` after `init --project`. On Windows, `~` is `C:\Users\you`.
+
+```markdown
+# CSS flexbox
+
+- **Mistake:** Long text overflowed a flex child.
+  - **Fix:** Set `min-width: 0` on the flex child.
+```
+
+The files are yours. Rename, edit, split or delete them at any time. They are read fresh on every call, and Errata only ever appends to a file. When editing by hand:
+
+- The first `# heading` is the topic's title and counts most in matching. Without one, the file name is used.
+- Each top-level list item is one entry.
+- After 30 entries, a topic continues in `css-flexbox-2.md`, titled `# CSS flexbox (part 2)`. The "(part 2)" in the title is what links the files.
+
+The shared library is used in every project, so a mistake filed in one can show up as a guide in another. If that is a problem, for example with client work, use `init --project` there.
+
+A project library can be committed to share it with your team, or kept private by adding `.errata/` to `.gitignore`.
+
+To use a different folder, set `ERRATA_LIBRARY` to its full path in the server's `env`.
+
+## How matching works
+
+Errata scores files with BM25, a standard word-matching formula. It compares words, not meaning, so:
+
+- Two descriptions of the same mistake that share no words end up in different files.
+- Neighbouring subjects that share a broad word, such as "React forms" and "React lists", can end up in one file.
+- `topic_hint` helps a lot. Without it, Errata makes more new files, named after words in the mistake.
+- It is tuned for English.
+
+If files get mixed up, move the entries by hand. To make matching stricter or looser, change the two thresholds at the top of `src/library.js`.
+
+A guide is cut to about 6,000 characters. Longer files return only the entries closest to the task.
+
+## Development
+
+```sh
+npm install
+npm test
+```
+
+## License
+
+MIT
