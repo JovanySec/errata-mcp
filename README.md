@@ -1,8 +1,38 @@
-# Errata
+<div align="center">
 
-An MCP server that turns repeated AI coding mistakes into small markdown files the AI reads as guides.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JovanySec/errata-mcp/main/docs/images/logo-dark.png">
+  <img src="https://raw.githubusercontent.com/JovanySec/errata-mcp/main/docs/images/logo-light.png" alt="Errata logo" width="88">
+</picture>
 
-When the AI gets something wrong and it is corrected, it files the mistake and the fix. Before the next task, it looks up the matching guide. Everything stays on your computer: no network calls, no telemetry, no LLM inside.
+<h1>Errata</h1>
+
+<p><strong>Save the fixes your AI keeps forgetting.</strong></p>
+
+<p>An MCP server that turns repeated AI coding mistakes into small markdown files the AI reads as guides.<br>
+Everything stays on your computer: no network calls, no telemetry, no LLM inside.</p>
+
+<p>
+  <a href="https://www.npmjs.com/package/errata-mcp"><img src="https://img.shields.io/npm/v/errata-mcp?color=ec6d4d" alt="npm version"></a>
+  <img src="https://img.shields.io/badge/license-MIT-ec6d4d" alt="License: MIT">
+  <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-ec6d4d" alt="Node 20 or newer">
+  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Cursor-ec6d4d" alt="Works with Claude Code and Cursor">
+</p>
+
+<p>
+  <a href="#install">Install</a> ·
+  <a href="#updating">Updating</a> ·
+  <a href="https://tryerrata.dev/docs">Docs</a> ·
+  <a href="https://tryerrata.dev">Website</a>
+</p>
+
+<img src="https://raw.githubusercontent.com/JovanySec/errata-mcp/main/docs/images/hero.png" alt="Errata: save the fixes your AI keeps forgetting" width="800">
+
+</div>
+
+When the AI gets something wrong and it is corrected, it files the mistake and the fix. Before the next task, it looks up the matching guide.
+
+![How Errata works: a fix is filed, saved as a short markdown file, and looked up before the next task](https://raw.githubusercontent.com/JovanySec/errata-mcp/main/docs/images/how-it-works.png)
 
 ## Install
 
