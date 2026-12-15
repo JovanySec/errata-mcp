@@ -44,6 +44,8 @@ npx -y errata-mcp init
 
 It sets Errata up for all your projects, with one shared library in `.errata/library` in your home folder. It looks for Claude Code and Cursor, sets up the ones it finds, and asks if it finds neither.
 
+![Install: one command sets up Claude Code and Cursor](https://raw.githubusercontent.com/JovanySec/errata-mcp/main/docs/images/install.png)
+
 - **Claude Code:** registers the server for your user and adds a short section to `~/.claude/CLAUDE.md` that tells the AI when to use Errata. Start a new session and run `/mcp`. `errata` should be listed as connected.
 - **Cursor:** registers the server in `~/.cursor/mcp.json` and prints the same section for you to paste. Cursor has no global rules file, so open its **Settings > Rules** (**Customize > Rules** in some versions) and paste it into **User Rules**. Then restart Cursor and check that `errata` is on in its MCP settings.
 
@@ -106,6 +108,8 @@ This registers the server in `.mcp.json` (Claude Code) or `.cursor/mcp.json` (Cu
 ## The library
 
 The library is a folder of markdown files, one topic each. It is in `~/.errata/library`, or in the project's `.errata/library` after `init --project`. On Windows, `~` is `C:\Users\you`.
+
+![Where the library lives: a shared library for every project, or one inside a single project](https://raw.githubusercontent.com/JovanySec/errata-mcp/main/docs/images/library.png)
 
 ```markdown
 # CSS flexbox
