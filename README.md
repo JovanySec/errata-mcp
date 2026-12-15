@@ -166,11 +166,14 @@ npm test
 
 ## Changelog
 
+### 0.1.4
+
+- New `--version` and `-v` flags print the version number and exit.
+
 ### 0.1.3
 
 - `topic_hint` is now advertised as required. A call without it still files the entry, and the reply asks for a general topic next time.
 - New [Retiring a fix](#retiring-a-fix) section in the README, for marking an old fix as superseded without deleting its reasoning.
-- New `--version` and `-v` flags print the version number and exit.
 
 ### 0.1.2
 
