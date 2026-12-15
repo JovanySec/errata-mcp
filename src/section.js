@@ -18,7 +18,7 @@ export const cursorRules = (action) =>
 // When snippet.md changes, add its new hash and keep the old ones.
 const PUBLISHED = [
   '23ef6e9167b81c91ab7d37769e8c28e243a49069ec996b8990d1aa042bd7f478', // 0.1.0
-  'ca13d7853b6803d5df3991cb433a7c70fe5d1c55e4023b5713e5fd591c3cb513', // 0.1.1, 0.1.2
+  'ca13d7853b6803d5df3991cb433a7c70fe5d1c55e4023b5713e5fd591c3cb513', // 0.1.1, 0.1.2, 0.1.3
 ];
 export const isPublished = (text) =>
   PUBLISHED.includes(createHash('sha256').update(normalize(text)).digest('hex'));

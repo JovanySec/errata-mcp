@@ -166,6 +166,11 @@ npm test
 
 ## Changelog
 
+### 0.1.3
+
+- `topic_hint` is now advertised as required. A call without it still files the entry, and the reply asks for a general topic next time.
+- New [Retiring a fix](#retiring-a-fix) section in the README, for marking an old fix as superseded without deleting its reasoning.
+
 ### 0.1.2
 
 - New `update` command that refreshes the Errata section in `CLAUDE.md`, with a backup and a `--dry-run` option. See [Updating](#updating).
