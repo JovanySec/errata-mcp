@@ -55,12 +55,36 @@ test('the advertised schema lists only the real parameter names', () =>
       tools.map(({ name, inputSchema }) => [name, [Object.keys(inputSchema.properties), inputSchema.required]]),
     );
     assert.deepEqual(shape, {
-      errata_file_mistake: [['mistake', 'fix', 'topic_hint'], ['mistake', 'fix']],
+      errata_file_mistake: [['mistake', 'fix', 'topic_hint'], ['mistake', 'fix', 'topic_hint']],
       errata_find_guide: [['task_description'], ['task_description']],
     });
     for (const { name, description } of tools) {
       for (const param of shape[name][0]) assert.ok(description.includes(param), `${name} does not mention ${param}`);
     }
+  }));
+
+test('topic_hint is advertised as required, but a call without one still files, with a note', () =>
+  withServer(() => ({}), async ({ call, project }) => {
+    const library = path.join(project, 'home/.errata/library');
+    const note = / No topic_hint was given\. Pass a general one next time, such as "CSS flexbox"\.$/;
+
+    const bare = { mistake: 'Forgot to await fetch.', fix: 'Await it.' };
+    const first = await call('errata_file_mistake', bare);
+    assert.ok(!first.isError, first.text);
+    assert.match(first.text, /^Created [a-z0-9-]+\.md with this entry\./);
+    assert.match(first.text, note);
+    assert.equal(fs.readdirSync(library).length, 1);
+
+    // A blank hint counts as missing. Adding to the same file still gets the note.
+    const again = await call('errata_file_mistake', { ...bare, topic_hint: '   ' });
+    assert.match(again.text, /^Added to [a-z0-9-]+\.md \(2 entries\)\./);
+    assert.match(again.text, note);
+
+    // With a hint, the reply has no note.
+    assert.equal(
+      (await call('errata_file_mistake', { ...bare, topic_hint: 'Async JavaScript' })).text,
+      'Created async-javascript.md with this entry.',
+    );
   }));
 
 test('every alias works, and the real name wins over an alias', () =>

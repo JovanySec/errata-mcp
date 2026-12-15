@@ -41,17 +41,21 @@ const TOOLS = {
       },
       topic_hint: {
         aliases: ['topic', 'hint'],
+        // Advertised as required so models send it, but a call without one still files (see `run`).
+        expected: true,
         maxLength: 80,
         description:
-          'Recommended. The general topic in 1 to 4 words, such as "CSS flexbox" or "React useEffect". ' +
-          'Helps find the right file and names a new one.',
+          'Always give one. The general topic in 1 to 4 words, such as "CSS flexbox" or "React useEffect", ' +
+          'not the specific bug. Helps find the right file and names a new one.',
       },
     },
     run(input) {
       const { name, count, status } = fileMistake(library, input);
-      if (status === 'created') return `Created ${name} with this entry.`;
-      if (status === 'continued') return `Topic file was full. Started ${name} with this entry.`;
-      return `Added to ${name} (${count} ${count === 1 ? 'entry' : 'entries'}).`;
+      let reply;
+      if (status === 'created') reply = `Created ${name} with this entry.`;
+      else if (status === 'continued') reply = `Topic file was full. Started ${name} with this entry.`;
+      else reply = `Added to ${name} (${count} ${count === 1 ? 'entry' : 'entries'}).`;
+      return input.topic_hint ? reply : `${reply} No topic_hint was given. Pass a general one next time, such as "CSS flexbox".`;
     },
   },
   errata_find_guide: {
@@ -86,7 +90,7 @@ function inputSchema(params) {
     properties: Object.fromEntries(
       entries.map(([name, { maxLength, description }]) => [name, { type: 'string', maxLength, description }]),
     ),
-    required: entries.filter(([, param]) => param.required).map(([name]) => name),
+    required: entries.filter(([, param]) => param.required || param.expected).map(([name]) => name),
   };
 }
 

@@ -102,8 +102,10 @@ This registers the server in `.mcp.json` (Claude Code) or `.cursor/mcp.json` (Cu
 
 | Tool | Input | What it does |
 | --- | --- | --- |
-| `errata_file_mistake` | `mistake`, `fix`, optional `topic_hint` | Adds the entry to the matching topic file, or creates a new one |
+| `errata_file_mistake` | `mistake`, `fix`, `topic_hint` | Adds the entry to the matching topic file, or creates a new one |
 | `errata_find_guide` | `task_description` | Returns the best matching topic file, or says there is no match |
+
+`topic_hint` is advertised as required. A call without it still files the entry, and the reply asks for a general topic next time.
 
 ## The library
 
