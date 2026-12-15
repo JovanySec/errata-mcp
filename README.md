@@ -132,6 +132,18 @@ A project library can be committed to share it with your team, or kept private b
 
 To use a different folder, set `ERRATA_LIBRARY` to its full path in the server's `env`.
 
+### Retiring a fix
+
+When a fix stops being right, keep the entry and say so under it, so the original reasoning stays in the file:
+
+```markdown
+- **Mistake:** Built the URL by string concatenation.
+  - **Fix:** Use `new URL(path, base)`.
+  - **Superseded:** 2026-12. Our client now builds URLs itself, so pass the parts to `client.get()`. The `URL` fix still applies outside the client.
+```
+
+Anything indented under an entry belongs to it, so a guide returns the note next to the old fix and the AI reads both. Errata does not look for the word "Superseded" and never hides or removes the entry. You can add a tiny failing example, the environment (a timezone, a version) or the commit that fixed it the same way. Errata doesn't ask for any of these, and a library you commit to git will carry them.
+
 ## How matching works
 
 Errata scores files with BM25, a standard word-matching formula. It compares words, not meaning, so:

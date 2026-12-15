@@ -100,6 +100,27 @@ describe('hand edits', () => {
     assert.equal(fileMistake(dir, entry).name, 'css-flexbox.md');
     assert.equal(read('notes.txt'), 'flexbox min-width');
   });
+
+  test('a "Superseded" note or an example indented under an entry stays in it, is returned, and is never rewritten', () => {
+    const original =
+      '# URLs\n\n' +
+      '- **Mistake:** Built the URL by string concatenation.\n' +
+      '  - **Fix:** Use `new URL(path, base)`.\n' +
+      '  - **Superseded:** 2026-12. Pass the parts to `client.get()` instead.\n' +
+      '  - **Example:** `base + "/" + path` gave a double slash.\n';
+    write('urls.md', original);
+    assert.equal(entriesIn('urls.md'), 1);
+
+    const guide = findGuide(dir, 'Build a URL from a base and a path');
+    assert.equal(guide?.name, 'urls.md');
+    assert.equal(guide.total, 1);
+    assert.ok(guide.content.includes('  - **Superseded:** 2026-12. Pass the parts to `client.get()` instead.'));
+    assert.ok(guide.content.includes('  - **Example:** `base + "/" + path` gave a double slash.'));
+
+    fileMistake(dir, { mistake: 'Forgot to encode a path part.', fix: 'Use encodeURIComponent.', topic_hint: 'URLs' });
+    assert.ok(read('urls.md').startsWith(original));
+    assert.equal(entriesIn('urls.md'), 2);
+  });
 });
 
 describe('long topics', () => {
