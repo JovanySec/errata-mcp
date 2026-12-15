@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-// No arguments starts the MCP server, which is what editors run. `init` sets Errata up, `update` refreshes it.
+// No arguments starts the MCP server, which is what editors run. `init` sets Errata up, `update` refreshes it,
+// and `--version` (or `-v`) prints the version and exits.
+import fs from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 
 const USAGE = `Usage:
   npx -y errata-mcp init             Set up Errata for all your projects
   npx -y errata-mcp init --project   Set up Errata in this project folder only
   npx -y errata-mcp@latest update    Refresh the Errata section in your CLAUDE.md
+  npx -y errata-mcp --version        Show the version number (also -v)
   npx -y errata-mcp                  Start the MCP server (your editor does this)
 
 init finds your editor by itself. Add --claude, --cursor or both to choose.
@@ -26,6 +29,8 @@ async function ask(question) {
 const [command, ...flags] = process.argv.slice(2);
 if (!command) {
   await import('./server.js');
+} else if ((command === '--version' || command === '-v') && !flags.length) {
+  console.log(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
 } else if (command === 'init' && flags.every((flag) => INIT_FLAGS.includes(flag))) {
   const { init } = await import('./init.js');
   try {
