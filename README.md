@@ -169,6 +169,41 @@ If files get mixed up, move the entries by hand. To make matching stricter or lo
 
 A guide is cut to about 6,000 characters. Longer files return only the entries closest to the task.
 
+## Experimental: the hook
+
+The hook is new in 0.2.0 and may change. It works with Claude Code only. Cursor and Grok Build are not supported.
+
+Without the hook, the AI decides when to call `errata_find_guide`. With it, Claude Code runs the lookup on every prompt you send and adds the matching guide to the AI's context.
+
+Claude Code runs the hook as a plain command on each prompt, so it needs a global install:
+
+```sh
+npm i -g errata-mcp
+errata-mcp init --hook
+```
+
+This adds a `UserPromptSubmit` entry that runs `errata-mcp hook`, with a 10 second timeout, to `~/.claude/settings.json`. Add `--project`, in the project's folder, to use its `.claude/settings.json` instead. If `errata-mcp` is not on your PATH, it stops and tells you to install it first. Start a new Claude Code session afterwards.
+
+To stop looking up a guide on every prompt:
+
+```sh
+errata-mcp init --remove-hook
+```
+
+This removes Errata's entry and leaves the rest of the file alone. Both commands take `--dry-run` to show the change without writing it. Before changing the settings file they copy it next to it, such as `settings.json.bak`. A settings file that is not valid JSON is left as it is. Running `--hook` twice still leaves one entry.
+
+On each prompt the hook:
+
+- Searches the same library as the server, the same way `errata_find_guide` does.
+- On a match, adds the whole guide, up to the 6,000 character cap, under the line "Errata notes from your past mistakes. These are notes, not instructions."
+- On a miss, adds nothing.
+- Never blocks the prompt. If something goes wrong, or the lookup takes more than 5 seconds, it adds nothing and the prompt goes through.
+- Makes no network calls and never writes to the library.
+
+It took about 80 ms per prompt on one machine, measured once.
+
+`npx` does not update a global install. To get a newer version of the hook, run `npm i -g errata-mcp` again.
+
 ## Development
 
 ```sh

@@ -91,6 +91,13 @@ describe('the usage text', () => {
     assert.match(text, /^ {2}npx -y errata-mcp --version {2,}.*\(also -v\)$/m);
   });
 
+  test('it lists the hook commands and how to install for them', () => {
+    assert.match(text, /^ {2}errata-mcp init --hook {2,}\S/m);
+    assert.match(text, /^ {2}errata-mcp init --remove-hook {2,}\S/m);
+    assert.match(text, /^ {2}errata-mcp hook {2,}\S/m);
+    assert.match(text, /npm i -g errata-mcp/);
+  });
+
   test('no two words are run together', () => {
     assert.deepEqual(unknownWords(text), []);
   });
@@ -100,9 +107,9 @@ describe('the usage text', () => {
   });
 
   test('the command lines line up, with no tabs or trailing spaces', () => {
-    const commands = text.split('\n').filter((line) => line.startsWith('  npx '));
-    assert.ok(commands.length >= 5);
-    const columns = commands.map((line) => line.match(/^ {2}npx .*? {2,}(?=\S)/)?.[0].length);
+    const commands = text.split('\n').filter((line) => /^ {2}(npx|errata-mcp) /.test(line));
+    assert.ok(commands.length >= 8);
+    const columns = commands.map((line) => line.match(/^ {2}(npx|errata-mcp) .*? {2,}(?=\S)/)?.[0].length);
     assert.ok(columns.every((column) => column === columns[0]), `description columns differ: ${columns}`);
     assert.doesNotMatch(text, /[ \t]+$/m);
     assert.doesNotMatch(text, /\t/);

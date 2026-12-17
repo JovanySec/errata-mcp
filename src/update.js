@@ -17,7 +17,8 @@ function read(file, name) {
   return text;
 }
 
-function backupPath(file) {
+/** `file.bak`, or `file.bak.1` and so on if taken. */
+export function backupPath(file) {
   let backup = `${file}.bak`;
   for (let i = 1; fs.existsSync(backup); i++) backup = `${file}.bak.${i}`;
   return backup;
