@@ -132,6 +132,18 @@ A project library can be committed to share it with your team, or kept private b
 
 To use a different folder, set `ERRATA_LIBRARY` to its full path in the server's `env`.
 
+### Shared or project library?
+
+Ask one question: would this fix still be right in a different repo?
+
+If yes, file it in the shared library with a `topic_hint` that names the technology and the subject, like "JavaScript dates". Errata matches on words, so the words in the hint are what future prompts share with the entry.
+
+If the fix only holds in one repo, run `init --project` and keep it in that repo's `.errata/library`. Examples are an API that returns cents and not dollars, or tests that need `TZ=UTC`. Kept there, it never shows up as a guide in other work where it would be wrong.
+
+If you are not sure, start in the project library. When the same mistake turns up in a second repo, move the entry to the shared library by hand. The files are plain markdown, so moving an entry is a cut and paste.
+
+Keep topic files narrow. A guide comes back whole, up to the size cap, so a small "JavaScript dates" file costs less than a 30 entry "JavaScript" file.
+
 ### Retiring a fix
 
 When a fix stops being right, keep the entry and say so under it, so the original reasoning stays in the file:
