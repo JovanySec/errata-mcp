@@ -1,19 +1,15 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { fileMistake, findGuide } from './library.js';
+import { fileMistake, findGuide, formatGuide, libraryDir } from './library.js';
 
-// One library for every project, unless ERRATA_LIBRARY says otherwise. A relative path there
-// starts at the project: Claude Code passes its root as CLAUDE_PROJECT_DIR.
-const library = process.env.ERRATA_LIBRARY
-  ? path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd(), process.env.ERRATA_LIBRARY)
-  : path.join(os.homedir(), '.errata', 'library');
-if (library.includes('${')) {
-  console.error(`errata: ERRATA_LIBRARY holds a variable your editor did not fill in: ${library}`);
+let library;
+try {
+  library = libraryDir();
+} catch (error) {
+  console.error(`errata: ${error.message}`);
   process.exit(1);
 }
 
@@ -74,11 +70,7 @@ const TOOLS = {
     },
     run({ task_description: task }) {
       const guide = findGuide(library, task);
-      if (!guide) return 'No matching guide.';
-      const notes = [`From ${guide.name}`];
-      if (guide.shown < guide.total) notes.push(`showing the ${guide.shown} closest of ${guide.total} entries`);
-      if (guide.otherParts.length) notes.push(`more in ${guide.otherParts.join(', ')}`);
-      return `${notes.join('; ')}:\n\n${guide.content}`;
+      return guide ? formatGuide(guide) : 'No matching guide.';
     },
   },
 };

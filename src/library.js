@@ -2,6 +2,7 @@
 // every call, so anything you rename, edit or delete by hand counts immediately.
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { rank, tokenize, words } from './search.js';
 
@@ -9,7 +10,19 @@ export const MAX_ENTRIES = 30;
 // Both thresholds were tuned on sample mistakes. Raise one to make matching stricter.
 export const FILE_THRESHOLD = 0.13; // `coverage` needed to add to an existing topic
 export const GUIDE_THRESHOLD = 1.15; // `strength` needed to return a guide
-const MAX_GUIDE_CHARS = 6000;
+export const MAX_GUIDE_CHARS = 6000;
+
+/**
+ * The library folder: one for every project, unless ERRATA_LIBRARY says otherwise. A relative path
+ * there starts at the project: Claude Code passes its root as CLAUDE_PROJECT_DIR.
+ */
+export function libraryDir({ env = process.env, cwd = process.cwd(), home = os.homedir() } = {}) {
+  const dir = env.ERRATA_LIBRARY
+    ? path.resolve(env.CLAUDE_PROJECT_DIR || cwd, env.ERRATA_LIBRARY)
+    : path.join(home, '.errata', 'library');
+  if (dir.includes('${')) throw new Error(`ERRATA_LIBRARY holds a variable your editor did not fill in: ${dir}`);
+  return dir;
+}
 
 /** Splits markdown into its title, any text before the first entry, and the entries (top-level list items). */
 export function parseTopic(markdown, fallbackTitle = '') {
@@ -181,4 +194,12 @@ export function findGuide(dir, task) {
     total: part.entries.length,
     otherParts: parts.filter((other) => other !== part).map((other) => other.name),
   };
+}
+
+/** The guide as errata_find_guide returns it: a line saying where it is from, then the topic. */
+export function formatGuide(guide) {
+  const notes = [`From ${guide.name}`];
+  if (guide.shown < guide.total) notes.push(`showing the ${guide.shown} closest of ${guide.total} entries`);
+  if (guide.otherParts.length) notes.push(`more in ${guide.otherParts.join(', ')}`);
+  return `${notes.join('; ')}:\n\n${guide.content}`;
 }
