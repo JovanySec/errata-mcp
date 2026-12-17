@@ -213,6 +213,10 @@ npm test
 
 ## Changelog
 
+### 0.2.0
+
+- Experimental: `errata-mcp hook`, a Claude Code `UserPromptSubmit` hook that adds the matching guide to each prompt. Turn it on with `errata-mcp init --hook` and off with `errata-mcp init --remove-hook`. It needs a global install. See [Experimental: the hook](#experimental-the-hook).
+
 ### 0.1.4
 
 - New `--version` and `-v` flags print the version number and exit.
